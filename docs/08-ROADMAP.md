@@ -43,7 +43,7 @@ Follow-ups (not blocking M0):
 
 - GitHub warns that `actions/configure-pages@v5`, `actions/upload-pages-artifact@v4` and `actions/deploy-pages@v4` target the deprecated Node.js 20 runtime; bump them in a separate reviewed CI change.
 - Android export logs `ERROR: No project icon specified`; the APK still builds with Godot's default icon. Add an original project icon (and register it in `13-ASSETS.md`) when art begins.
-- Headless Android export writes the APK and then hangs on `adb kill-server` at shutdown on the owner's workstation; stop the process once the APK exists. Investigate if it also happens from the editor.
+- Resolved 2026-12-11: headless Godot runs hung on `adb devices`/`adb kill-server` inside the agent sandbox (loopback connections to closed ports are never refused there, so `adb` never starts its server; `adb` works normally in the owner's own terminal). Android preset set to `runnable=false` so Godot no longer polls `adb`; import, smoke and APK export then exit 0 without hanging.
 
 ## Gates
 

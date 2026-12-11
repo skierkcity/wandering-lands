@@ -64,6 +64,10 @@ func _check_graybox() -> void:
     if fps_label == null or back_button == null:
         _fail("graybox HUD missing")
         return
+    var back_target: Variant = scene.get_script().get_script_constant_map().get("BOOTSTRAP_SCENE")
+    if back_target != BOOTSTRAP_SCENE:
+        _fail("graybox Back does not return to the launch scene")
+        return
     if obstacles.get_child_count() < MIN_OBSTACLES:
         _fail("graybox has %d obstacles, expected at least %d" % [obstacles.get_child_count(), MIN_OBSTACLES])
         return

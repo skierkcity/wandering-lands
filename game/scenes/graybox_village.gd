@@ -23,7 +23,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-    _since_start += delta
+    # Clamp so one long frame (e.g. the first after leaving the background)
+    # cannot skip the warm-up window by itself.
+    _since_start += minf(delta, SAMPLE_INTERVAL)
     _since_sample += delta
     if _since_sample < SAMPLE_INTERVAL:
         return
@@ -39,6 +41,7 @@ func _notification(what: int) -> void:
     # reflect steady-state performance; restart the warm-up window.
     if what == NOTIFICATION_APPLICATION_RESUMED or what == NOTIFICATION_APPLICATION_FOCUS_IN:
         _since_start = 0.0
+        _since_sample = 0.0
 
 
 func _show_fps(fps: int) -> void:

@@ -4,6 +4,7 @@
 
 - Browser test build published at https://skierkcity.github.io/wandering-lands/ (launch scene only).
 - Android debug export preset (arm64-v8a, landscape) for native device testing.
+- Game fills the whole screen on wide phones (stretch aspect `expand`) instead of showing black bars.
 - Licence: all rights reserved (`LICENSE`).
 
 ## 0.0.1 — starter (unverified)

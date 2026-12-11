@@ -1,6 +1,6 @@
 # 08 · Milestones and backlog
 
-Status: all tickets OPEN except starter files prepared (not runtime verified). Complete one vertical slice before breadth. IDs stable; owner marks accepted after evidence. Estimates are rough effort bands, not commitments: S (one focused task), M (several sessions), L (split into smaller tickets). Each milestone is a release gate, not a calendar deadline.
+Status: M0 in progress (see M0 evidence below); all other tickets OPEN. Complete one vertical slice before breadth. IDs stable; owner marks accepted after evidence. Estimates are rough effort bands, not commitments: S (one focused task), M (several sessions), L (split into smaller tickets). Each milestone is a release gate, not a calendar deadline.
 
 | ID | Scope | Dependencies | Acceptance criteria |
 |---|---|---|---|
@@ -29,6 +29,21 @@ Status: all tickets OPEN except starter files prepared (not runtime verified). C
 | M6-01 M | Optional play settings | M4 accepted | Clock, reminders and optional limits tested with background/pause, no punitive UX |
 | M6-02 L | Art/audio/performance | M5 | Consistent licensed assets, accessibility, profiling, browser and phone targets |
 | M6-03 M | Prototype release | M6 | Save migrations, QA checklist, version tag, APK release and Pages build verified |
+
+## M0 evidence
+
+| ID | Status | Evidence (2026-12-10) |
+|---|---|---|
+| M0-01 | ACCEPTED by owner | `godot --version` → `4.7.2.stable.official.ed1daf0bf` (Windows console exe via `godot.cmd` wrapper). Git initialised on `main`, initial commit `35907fe`, tree clean. Claude read `AGENTS.md` via `CLAUDE.md`. Owner opened the project in the editor, ran F5 and confirmed the launch scene and Test input button. Codex has not yet read the contract in a session. |
+| M0-02 | DONE, awaiting owner acceptance | Local: headless import exit 0, smoke exit 0 (`PASS: bootstrap scene loads and input signal updates status`), no errors in logs. GitHub: run 48518674590 green on `main` with the same engine build, Godot zip SHA-256 verified, smoke PASS. |
+| M0-03 | Deployed; device checks pending | Pages source set to GitHub Actions, `PAGES_ENABLED=true`. Run 48521208711 green (export + deploy). https://skierkcity.github.io/wandering-lands/ serves `index.html`, `index.wasm` (application/wasm) and `index.pck`, all HTTP 200. NOT RUN: render and button test in desktop Chrome and Android Chrome (owner). |
+| M0-04 | APK built; device checks pending | Local per-user toolchain installed (see `docs/00-SETUP.md` §8). Android debug preset added; ETC2/ASTC import enabled (required for Android). Headless `--export-debug Android` produced `wandering-lands-debug.apk` (28 MB). `aapt2 dump badging`: `com.skierkcity.wanderinglands` 0.0.1, minSdk 24, targetSdk 36, arm64-v8a only, landscape, debuggable. `apksigner verify` prints local debug certificate. NOT RUN: install and orientation/touch check on owner's phone. |
+
+Follow-ups (not blocking M0):
+
+- GitHub warns that `actions/configure-pages@v5`, `actions/upload-pages-artifact@v4` and `actions/deploy-pages@v4` target the deprecated Node.js 20 runtime; bump them in a separate reviewed CI change.
+- Android export logs `ERROR: No project icon specified`; the APK still builds with Godot's default icon. Add an original project icon (and register it in `13-ASSETS.md`) when art begins.
+- Headless Android export writes the APK and then hangs on `adb kill-server` at shutdown on the owner's workstation; stop the process once the APK exists. Investigate if it also happens from the editor.
 
 ## Gates
 

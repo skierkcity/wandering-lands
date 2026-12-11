@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Browser test build published at https://skierkcity.github.io/wandering-lands/ (launch scene only).
+- Android debug export preset (arm64-v8a, landscape) for native device testing.
+- Licence: all rights reserved (`LICENSE`).
+
 ## 0.0.1 — starter (unverified)
 
 - Initial scope, agent contract, backlog and deployment guide.

@@ -1,0 +1,16 @@
+Copyright (c) 2026 Jacob Skierka. All rights reserved.
+
+The source code, documentation, game design, world, lore, names and any other
+content in this repository are proprietary. No licence is granted to copy,
+modify, distribute, sublicense or create derivative works from any part of
+this repository, in whole or in part, without prior written permission from
+the copyright holder.
+
+This repository is publicly visible for convenience only. Public visibility
+does not make it open source and does not grant any rights beyond those that
+cannot be excluded by law (for example, viewing it on GitHub under GitHub's
+Terms of Service).
+
+Third-party components, such as the Godot Engine and its export templates,
+remain under their own licences and are not covered by this notice. See
+docs/13-ASSETS.md for asset provenance.

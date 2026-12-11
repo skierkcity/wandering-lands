@@ -1,6 +1,6 @@
 # 11 · Decision log
 
-Status legend: DIRECTION = expressed by owner in discussion; PROPOSED = assistant design assumption requiring owner review; DEFERRED = explicitly outside initial scope proposal. No decisions are marked owner-approved merely because this starter exists.
+Status legend: APPROVED = explicitly confirmed by owner (date recorded); DIRECTION = expressed by owner in discussion; PROPOSED = assistant design assumption requiring owner review; DEFERRED = explicitly outside initial scope proposal. No decisions are marked owner-approved merely because this starter exists.
 
 | ID | Status | Decision / rationale | Review by |
 |---|---|---|---|
@@ -15,8 +15,8 @@ Status legend: DIRECTION = expressed by owner in discussion; PROPOSED = assistan
 | D09 | PROPOSED | Retain permanent progress on defeat; lose limited explicitly unbanked finds | M3 |
 | D10 | PROPOSED | Short expedition bands, finite campaigns, no exploitative retention features | M3/M4 |
 | D11 | PROPOSED | Hearthford and quest placeholders; lore and religious themes require approval | M4 |
-| D12 | PROPOSED | GitHub Actions and Pages; public repository simplest free path, owner chooses visibility | M0 |
-| D13 | PROPOSED | No source licence yet; owner decides before sharing/contributions | M0 |
+| D12 | APPROVED 2026-12-10 | GitHub Actions and Pages; owner chose a public repository (`skierkcity/wandering-lands`) and enabled Pages publishing from `main` | M0 |
+| D13 | APPROVED 2026-12-10 | All rights reserved for now (`LICENSE`); public visibility is not open source. Revisit before accepting outside contributions | before contributions |
 | D14 | DEFERRED | Multiplayer, cloud saves, monetisation, mod marketplace, procedural infinite world | after prototype |
 | D15 | PROPOSED | Optional personal play settings, exact limits/overrides unspecified | M6 |
 

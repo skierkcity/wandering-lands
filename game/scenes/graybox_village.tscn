@@ -1,0 +1,299 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scenes/graybox_village.gd" id="1"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.58, 0.67, 0.72, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.74, 0.66, 1)
+ambient_light_energy = 0.4
+
+[sub_resource type="StandardMaterial3D" id="MatGrass"]
+albedo_color = Color(0.33, 0.4, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatPath"]
+albedo_color = Color(0.48, 0.4, 0.29, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatWall"]
+albedo_color = Color(0.6, 0.56, 0.48, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatRoof"]
+albedo_color = Color(0.4, 0.27, 0.21, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatStone"]
+albedo_color = Color(0.52, 0.52, 0.5, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatWood"]
+albedo_color = Color(0.47, 0.36, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatBark"]
+albedo_color = Color(0.36, 0.26, 0.17, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatLeaf"]
+albedo_color = Color(0.21, 0.34, 0.19, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatPlayer"]
+albedo_color = Color(0.27, 0.37, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatFacing"]
+albedo_color = Color(0.92, 0.85, 0.62, 1)
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+material = SubResource("MatGrass")
+size = Vector2(24, 24)
+
+[sub_resource type="PlaneMesh" id="PathMesh"]
+material = SubResource("MatPath")
+size = Vector2(2, 9)
+
+[sub_resource type="BoxMesh" id="WallMesh"]
+material = SubResource("MatWall")
+size = Vector3(4, 2.6, 4)
+
+[sub_resource type="PrismMesh" id="RoofMesh"]
+material = SubResource("MatRoof")
+size = Vector3(4.4, 1.6, 4.4)
+
+[sub_resource type="CylinderMesh" id="WellMesh"]
+material = SubResource("MatStone")
+top_radius = 0.8
+bottom_radius = 0.8
+height = 1.0
+
+[sub_resource type="BoxMesh" id="FenceMesh"]
+material = SubResource("MatWood")
+size = Vector3(5, 0.8, 0.2)
+
+[sub_resource type="BoxMesh" id="CrateMesh"]
+material = SubResource("MatWood")
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="CylinderMesh" id="TrunkMesh"]
+material = SubResource("MatBark")
+top_radius = 0.2
+bottom_radius = 0.25
+height = 1.2
+
+[sub_resource type="CylinderMesh" id="CrownMesh"]
+material = SubResource("MatLeaf")
+top_radius = 0.0
+bottom_radius = 1.1
+height = 2.4
+
+[sub_resource type="CapsuleMesh" id="PlayerMesh"]
+material = SubResource("MatPlayer")
+radius = 0.35
+height = 1.8
+
+[sub_resource type="BoxMesh" id="FacingMesh"]
+material = SubResource("MatFacing")
+size = Vector3(0.25, 0.15, 0.35)
+
+[node name="GrayboxVillage" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.4699, 0.329, 0, 0.5736, 0.8192, -0.5736, -0.671, 0.4699, 0, 10, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 0.85
+shadow_enabled = true
+directional_shadow_max_distance = 40.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("GroundMesh")
+
+[node name="Path" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 7.5)
+mesh = SubResource("PathMesh")
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="HouseWest" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -5)
+
+[node name="Walls" type="MeshInstance3D" parent="Obstacles/HouseWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("WallMesh")
+
+[node name="Roof" type="MeshInstance3D" parent="Obstacles/HouseWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+mesh = SubResource("RoofMesh")
+
+[node name="HouseEast" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -5)
+
+[node name="Walls" type="MeshInstance3D" parent="Obstacles/HouseEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("WallMesh")
+
+[node name="Roof" type="MeshInstance3D" parent="Obstacles/HouseEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+mesh = SubResource("RoofMesh")
+
+[node name="HouseSouthWest" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 6)
+
+[node name="Walls" type="MeshInstance3D" parent="Obstacles/HouseSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("WallMesh")
+
+[node name="Roof" type="MeshInstance3D" parent="Obstacles/HouseSouthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+mesh = SubResource("RoofMesh")
+
+[node name="Well" type="MeshInstance3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, -1)
+mesh = SubResource("WellMesh")
+
+[node name="Fence" type="MeshInstance3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.4, 2)
+mesh = SubResource("FenceMesh")
+
+[node name="CrateA" type="MeshInstance3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.45, -3.5)
+mesh = SubResource("CrateMesh")
+
+[node name="CrateB" type="MeshInstance3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.45, -4.5)
+mesh = SubResource("CrateMesh")
+
+[node name="TreeNorthWest" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+
+[node name="Trunk" type="MeshInstance3D" parent="Obstacles/TreeNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Crown" type="MeshInstance3D" parent="Obstacles/TreeNorthWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+mesh = SubResource("CrownMesh")
+
+[node name="TreeNorthEast" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
+
+[node name="Trunk" type="MeshInstance3D" parent="Obstacles/TreeNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Crown" type="MeshInstance3D" parent="Obstacles/TreeNorthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+mesh = SubResource("CrownMesh")
+
+[node name="TreeWest" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 1)
+
+[node name="Trunk" type="MeshInstance3D" parent="Obstacles/TreeWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Crown" type="MeshInstance3D" parent="Obstacles/TreeWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+mesh = SubResource("CrownMesh")
+
+[node name="TreeEast" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 6)
+
+[node name="Trunk" type="MeshInstance3D" parent="Obstacles/TreeEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Crown" type="MeshInstance3D" parent="Obstacles/TreeEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+mesh = SubResource("CrownMesh")
+
+[node name="TreeSouthEast" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 10)
+
+[node name="Trunk" type="MeshInstance3D" parent="Obstacles/TreeSouthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Crown" type="MeshInstance3D" parent="Obstacles/TreeSouthEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+mesh = SubResource("CrownMesh")
+
+[node name="TreeSouth" type="Node3D" parent="Obstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 9)
+
+[node name="Trunk" type="MeshInstance3D" parent="Obstacles/TreeSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("TrunkMesh")
+
+[node name="Crown" type="MeshInstance3D" parent="Obstacles/TreeSouth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+mesh = SubResource("CrownMesh")
+
+[node name="Player" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 3)
+
+[node name="Body" type="MeshInstance3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("PlayerMesh")
+
+[node name="Facing" type="MeshInstance3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.4)
+mesh = SubResource("FacingMesh")
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+transform = Transform3D(1, 0, 0, 0, 0.63323, 0.77395, 0, -0.77395, 0.63323, 0, 14, 11.45)
+current = true
+fov = 50.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Margin" type="MarginContainer" parent="Hud"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="Bar" type="HBoxContainer" parent="Hud/Margin"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="Hud/Margin/Bar"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Hud/Margin/Bar/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.91, 0.79, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.08, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+text = "Graybox village  /  M1-01"
+
+[node name="FpsLabel" type="Label" parent="Hud/Margin/Bar/Info"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.91, 0.79, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.08, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "FPS --  /  lowest --"
+
+[node name="Spacer" type="Control" parent="Hud/Margin/Bar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="Hud/Margin/Bar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Back"

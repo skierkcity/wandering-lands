@@ -1,6 +1,6 @@
 # 08 · Milestones and backlog
 
-Status: M0 in progress (see M0 evidence below); all other tickets OPEN. Complete one vertical slice before breadth. IDs stable; owner marks accepted after evidence. Estimates are rough effort bands, not commitments: S (one focused task), M (several sessions), L (split into smaller tickets). Each milestone is a release gate, not a calendar deadline.
+Status: M0 done (M0-02 to M0-04 awaiting owner acceptance); M1-01 IN REVIEW (see M1 evidence below); all other tickets OPEN. Complete one vertical slice before breadth. IDs stable; owner marks accepted after evidence. Estimates are rough effort bands, not commitments: S (one focused task), M (several sessions), L (split into smaller tickets). Each milestone is a release gate, not a calendar deadline.
 
 | ID | Scope | Dependencies | Acceptance criteria |
 |---|---|---|---|
@@ -44,6 +44,14 @@ Follow-ups (not blocking M0):
 - Resolved 2026-12-11 (PR #2): Pages actions bumped to Node 24 majors (`configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`); `main` run 48717583136 deployed with no Node.js 20 annotations.
 - Android export logs `ERROR: No project icon specified`; the APK still builds with Godot's default icon. Add an original project icon (and register it in `13-ASSETS.md`) when art begins.
 - Resolved 2026-12-11: headless Godot runs hung on `adb devices`/`adb kill-server` inside the agent sandbox (loopback connections to closed ports are never refused there, so `adb` never starts its server; `adb` works normally in the owner's own terminal). Android preset set to `runnable=false` so Godot no longer polls `adb`; import, smoke and APK export then exit 0 without hanging.
+
+## M1 evidence
+
+| ID | Status | Evidence (2026-12-11) |
+|---|---|---|
+| M1-01 | IN REVIEW (PR #4): owner phone check passed, second-agent review APPROVE WITH NITS (nits fixed); awaiting merge and Pages check | `game/scenes/graybox_village.tscn`: 24 m x 24 m ground, dirt path to the south edge, 13 primitive obstacles (3 houses, well, fence, 2 crates, 6 trees) at 1 unit = 1 m on a 1 m grid, capsule player with facing marker, perspective camera pitched ~51 deg down from 18 m away, one shadowed directional light. Reached from the launch scene's "Open graybox village" button (launch scene stays the entry point); Back returns. HUD labels ignore pointer input so later world taps reach the world. On-screen FPS readout (current and lowest one-second average after a 2 s warm-up; warm-up restarts after app resume; per-frame hitches are not captured). No colliders: M1-02 navigation is grid-based. Local: headless import exit 0; smoke exit 0 with new graybox check (camera current, elevated, aimed at and framing the player; player on ground; at least 6 obstacles); smoke fails as expected when the camera is levelled. Desktop render (Compatibility, Intel GPU, 1280x720): whole village framed, 60 FPS steady after warm-up. Debug APK export exit 0. 2026-12-11 owner phone check (debug APK from `9c106e8`): lowest one-second average 59 FPS after warm-up, village and hero clearly readable, Back works, app switch and return fine. NOT RUN: Android Chrome / Pages (Pages only rebuilds from `main`). |
+
+Phone check for M1-01: install the debug APK (`& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build/android/wandering-lands-debug.apk` in PowerShell; `adb` is not on PATH, see `00-SETUP.md` section 8), tap **Open graybox village**, leave it on screen for about a minute, then record the **lowest** FPS value, whether the whole village and player are readable, and whether Back is easy to tap. Switch away and back once and confirm the scene returns. After merge, repeat on the Pages build in Android Chrome.
 
 ## Gates
 

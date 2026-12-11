@@ -2,7 +2,7 @@
 
 ## Starter checks
 
-`godot --headless --path game --editor --import --quit` imports resources and parses the project. `godot --headless --path game --script res://tests/smoke.gd` loads/instantiates the launch scene and checks a button response, exits nonzero on failure. The starter smoke test is not a substitute for domain tests. CI runs on PR and main; it only deploys main when PAGES_ENABLED=true. No external secrets needed for Pages. Check logs for engine errors even if exit code zero. The supplied workflow has not been executed in GitHub.
+`godot --headless --path game --editor --import --quit` imports resources and parses the project. `godot --headless --path game --script res://tests/smoke.gd` loads/instantiates the launch scene and checks a button response, then loads the M1-01 graybox village and checks its camera (current, elevated, aimed at and framing the player), player on ground, obstacle count and Back target; exits nonzero on failure. The starter smoke test is not a substitute for domain tests. CI runs on PR and main; it only deploys main when PAGES_ENABLED=true. No external secrets needed for Pages. Check logs for engine errors even if exit code zero. The supplied workflow has not been executed in GitHub.
 
 ## Automated test plan
 

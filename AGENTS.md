@@ -16,6 +16,7 @@ Read `README.md`, `docs/01-VISION.md`, `docs/08-ROADMAP.md`, `docs/11-DECISIONS.
 ## Per-ticket workflow
 
 1. Identify ticket, requirements, files, risks, acceptance tests and unanswered decisions. Read existing code first. Do not modify files during a requested review.
+   Start every session by stating an estimated effort level so compute is not wasted: the ticket's size band (S/M/L from the roadmap) and a recommended agent reasoning effort — low (docs, config, verification runs, one-line fixes), medium (a normal S/M ticket), high (L tickets, save/persistence, determinism, security or hard debugging) — with a one-line reason. If the work grows beyond the estimate, stop and say so before continuing.
 2. Work on a dedicated branch/worktree. Do not edit a branch another agent is using. Keep commits focused; generated caches and builds stay ignored.
 3. Implement, add tests, run the import and smoke commands and relevant automated tests. Run a real graphical/mobile/web test when required; if unavailable, state NOT RUN and give exact manual steps. Never report tests you did not execute.
 4. Update roadmap status, decisions only if approved, relevant docs, and changelog for user-facing behaviour. Include test evidence, diff summary, limitations and suggested review points.

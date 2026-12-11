@@ -99,6 +99,27 @@ Install OpenJDK 17 and Android SDK using Android Studio SDK Manager. Follow the 
 
 On phone enable developer options and USB debugging only when needed, connect USB and accept PC fingerprint. Check `adb devices`, then `adb install -r build/android/wandering-lands-debug.apk` (from root; use full adb path if not on PATH). Or transfer APK to phone and install through permitted installer; restore security settings after testing. If signature differs from existing app, do not uninstall without backing up saves. Test orientation, tap button, switching apps and returning. Later upload debug APK to a GitHub Release only if intentionally sharing; no production key needed for personal test. Native and web saves are distinct. M0-04 complete only after physical test.
 
+### Owner workstation: per-user toolchain (installed 2026-12-10, no admin rights)
+
+Everything below lives in the user profile, so no installer, UAC prompt or system PATH change is involved. Each download was checked against its publisher's checksum.
+
+| Component | Location | Source / check |
+|---|---|---|
+| Temurin JDK 17.0.21.1+2 (portable zip) | `%LOCALAPPDATA%\Programs\Temurin\jdk-17.0.21.1+2` | Adoptium API, SHA-256 |
+| Android cmdline-tools 24.0 | `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest` | dl.google.com repository manifest, SHA-1 |
+| `platform-tools` (adb 37.0.3), `build-tools/35.0.1`, `platforms/android-35` | `%LOCALAPPDATA%\Android\Sdk` | SDK licences accepted; installed with `android --no-metrics --sdk=<sdk> sdk install <pkg>` (cmdline-tools 24 deprecates `sdkmanager` in favour of `android.exe`, which collects usage metrics unless `--no-metrics` is passed) |
+| Godot 4.7.2 export templates (Android + Web only) | `%APPDATA%\Godot\export_templates\4.7.2.stable` | godot-builds release, same SHA-256 as CI |
+| Debug keystore (`androiddebugkey` / `android`) | `%APPDATA%\Godot\keystores\debug.keystore` | generated locally with `keytool`; never commit |
+| GitHub CLI 2.106.1 (portable) | `%USERPROFILE%\.local\share\gh-cli`, wrapper `%USERPROFILE%\.local\bin\gh.cmd` | cli/cli release, SHA-256 |
+
+NDK and CMake are not installed: they are only needed for Gradle (custom) Android builds, which this project does not use. Godot Editor Settings → Export → Android point at the JDK, SDK and debug keystore above (edit them only while the editor is closed, or it overwrites them on exit). The project enables `rendering/textures/vram_compression/import_etc2_astc`, which Android export requires. Godot warns that no build-tools match target SDK 36 and falls back to 35.0.1; this is harmless. The Android preset is deliberately `runnable=false`: a runnable Android preset makes every editor/headless run poll `adb devices`, and in agent sandboxes where loopback connections to closed ports are not refused, `adb` then hangs forever, blocking the standard import/smoke commands. Install APKs with `adb install` instead of the editor's one-click deploy (or set Runnable temporarily in Project → Export, without committing it). Headless debug APK export from the repository root:
+
+```powershell
+New-Item -ItemType Directory -Force build/android | Out-Null
+godot --headless --path game --export-debug Android "$PWD/build/android/wandering-lands-debug.apk"
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r build/android/wandering-lands-debug.apk
+```
+
 ## 9. Daily work
 
 `git switch main`, `git pull --ff-only`, `git switch -c feat/m1-01-graybox`; use T3 prompt C/D. Review, test, commit, push branch (`git push -u origin feat/m1-01-graybox`), create PR on GitHub or `gh pr create`, independently review, owner merge, check Pages build and test on phone. Update changelog/roadmap/playtest. Before moving to another milestone, confirm acceptance criteria. See `10-AGENT-WORKFLOW.md` for exact prompts. Keep repo as durable context; agent threads are expendable.

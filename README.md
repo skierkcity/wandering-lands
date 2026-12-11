@@ -47,4 +47,6 @@ For Windows use the console executable if needed. See setup for exact PowerShell
 
 ## Publishing
 
-No GitHub repository, live URL, or account connection has been created by this starter. The Pages workflow is disabled for publishing until you explicitly set repository variable `PAGES_ENABLED` to `true`. A public repository and public test page are the simple free option; do not commit private notes, secrets or unlicensed assets. Choose your own source licence before external contributions; no open-source licence is supplied.
+Source: https://github.com/skierkcity/wandering-lands (public). Browser test build: https://skierkcity.github.io/wandering-lands/, rebuilt from `main` while repository variable `PAGES_ENABLED` is `true`. Everything in the repository and the browser build is publicly readable; do not commit private notes, secrets or unlicensed assets.
+
+Licence: **all rights reserved** (see `LICENSE`, decision D13). Public visibility does not make this project open source.

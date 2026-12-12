@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scenes/graybox_village.gd" id="1"]
 
@@ -38,6 +38,25 @@ albedo_color = Color(0.27, 0.37, 0.6, 1)
 
 [sub_resource type="StandardMaterial3D" id="MatFacing"]
 albedo_color = Color(0.92, 0.85, 0.62, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatDestination"]
+shading_mode = 0
+albedo_color = Color(0.96, 0.86, 0.45, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatBlocked"]
+render_priority = 1
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(0.86, 0.16, 0.12, 1)
+
+[sub_resource type="TorusMesh" id="DestinationMesh"]
+material = SubResource("MatDestination")
+inner_radius = 0.26
+outer_radius = 0.42
+
+[sub_resource type="BoxMesh" id="BlockedBarMesh"]
+material = SubResource("MatBlocked")
+size = Vector3(0.8, 0.16, 0.04)
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
 material = SubResource("MatGrass")
@@ -238,6 +257,24 @@ mesh = SubResource("PlayerMesh")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -0.4)
 mesh = SubResource("FacingMesh")
 
+[node name="DestinationMarker" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("DestinationMesh")
+
+[node name="BlockedMarker" type="Node3D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="BarA" type="MeshInstance3D" parent="BlockedMarker"]
+transform = Transform3D(0.7071, -0.7071, 0, 0.7071, 0.7071, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BlockedBarMesh")
+
+[node name="BarB" type="MeshInstance3D" parent="BlockedMarker"]
+transform = Transform3D(0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BlockedBarMesh")
+
 [node name="CameraRig" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
 
@@ -275,7 +312,7 @@ theme_override_colors/font_color = Color(0.96, 0.91, 0.79, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.1, 0.08, 1)
 theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 26
-text = "Graybox village  /  M1-01"
+text = "Graybox village  /  M1-02"
 
 [node name="FpsLabel" type="Label" parent="Hud/Margin/Bar/Info"]
 unique_name_in_owner = true

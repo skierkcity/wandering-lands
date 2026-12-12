@@ -4,8 +4,10 @@ extends RefCounted
 ##
 ## Tiles are Vector2i(x, z). Tile size is 1 m and tile centres sit on whole
 ## metres, so tile (x, z) covers world [x - 0.5, x + 0.5) x [z - 0.5, z + 0.5).
-## Obstacles are explicit tile rectangles with a height; nothing is inferred
-## from meshes. Pure logic: no nodes, safe to use headlessly.
+## Blocked tiles are explicit tile rectangles; nothing is inferred from
+## meshes. Tap picking may use the obstacles' visible triangles, supplied by
+## the scene, so a tap selects what the player sees. Pure logic: no nodes,
+## safe to use headlessly.
 
 enum Status { OK, OUT_OF_BOUNDS, BLOCKED, UNREACHABLE }
 
@@ -37,8 +39,11 @@ class Pick:
 
 var bounds: Rect2i
 var _astar := AStarGrid2D.new()
-## World-space boxes of the obstacles, used only for ray picking.
-var _obstacle_boxes: Array[AABB] = []
+## Ray-pick shapes: world-space triangles of an obstacle's visible meshes,
+## their bounds, and the footprint the hit is attributed to.
+var _pick_faces: Array[PackedVector3Array] = []
+var _pick_bounds: Array[AABB] = []
+var _pick_footprints: Array[Rect2i] = []
 
 
 func _init(grid_bounds: Rect2i) -> void:
@@ -52,17 +57,27 @@ func _init(grid_bounds: Rect2i) -> void:
     _astar.update()
 
 
-## Marks every in-bounds tile of `rect` as blocked and records its box of
-## `height` metres for ray picking.
-func add_obstacle(rect: Rect2i, height: float) -> void:
+## Marks every in-bounds tile of `rect` as blocked.
+func add_obstacle(rect: Rect2i) -> void:
     for z in range(rect.position.y, rect.end.y):
         for x in range(rect.position.x, rect.end.x):
             var tile := Vector2i(x, z)
             if is_in_bounds(tile):
                 _astar.set_point_solid(tile, true)
-    _obstacle_boxes.append(AABB(
-        Vector3(rect.position.x - 0.5, 0.0, rect.position.y - 0.5),
-        Vector3(rect.size.x, height, rect.size.y)))
+
+
+## Registers world-space triangles (3 vertices each) that a tap ray can hit;
+## a hit selects a tile inside `footprint`. Affects picking only, never
+## which tiles are blocked.
+func add_pick_shape(footprint: Rect2i, faces: PackedVector3Array) -> void:
+    if faces.size() < 3:
+        return
+    var box := AABB(faces[0], Vector3.ZERO)
+    for vertex in faces:
+        box = box.expand(vertex)
+    _pick_faces.append(faces)
+    _pick_bounds.append(box.grow(0.001))
+    _pick_footprints.append(footprint)
 
 
 func is_in_bounds(tile: Vector2i) -> bool:
@@ -104,32 +119,38 @@ static func world_to_tile(point: Vector3) -> Vector2i:
     return Vector2i(floori(point.x + 0.5), floori(point.z + 0.5))
 
 
-## Tile under a ray (e.g. from a screen tap). An obstacle box hit before the
-## ground wins, so tapping a roof selects the blocked tile beneath it rather
-## than the ground behind. Returns null when the ray never reaches the ground.
+## Tile under a ray (e.g. from a screen tap). A pick shape hit before the
+## ground wins, so tapping a roof selects the house rather than the ground
+## behind it, while ground seen past an obstacle stays tappable. Returns null
+## when the ray never reaches the ground.
 func pick(origin: Vector3, direction: Vector3) -> Pick:
     if direction.y >= 0.0:
         return null
     var ground_distance := -origin.y / direction.y
     var best_distance := ground_distance
     var best_point := origin + direction * ground_distance
-    var hit_obstacle := false
-    var best_box := AABB()
-    for box in _obstacle_boxes:
-        var hit: Variant = box.intersects_ray(origin, direction)
-        if hit == null:
+    var best_shape := -1
+    for i in _pick_faces.size():
+        if not _ray_may_hit(_pick_bounds[i], origin, direction):
             continue
-        var distance := origin.distance_to(hit as Vector3)
-        if distance < best_distance:
-            best_distance = distance
-            best_point = hit as Vector3
-            best_box = box
-            hit_obstacle = true
+        var faces := _pick_faces[i]
+        for f in range(0, faces.size() - 2, 3):
+            var hit: Variant = Geometry3D.ray_intersects_triangle(origin, direction, faces[f], faces[f + 1], faces[f + 2])
+            if hit == null:
+                continue
+            var distance := origin.distance_to(hit as Vector3)
+            if distance < best_distance:
+                best_distance = distance
+                best_point = hit as Vector3
+                best_shape = i
     var tile := world_to_tile(best_point)
-    if hit_obstacle:
-        # A hit exactly on a box face can round to the neighbouring tile;
-        # clamp into the obstacle's own tiles.
-        var low := world_to_tile(best_box.position + Vector3(0.5, 0.0, 0.5))
-        var high := world_to_tile(best_box.end - Vector3(0.5, 0.0, 0.5))
-        tile = Vector2i(clampi(tile.x, low.x, high.x), clampi(tile.y, low.y, high.y))
-    return Pick.new(tile, best_point, hit_obstacle)
+    if best_shape >= 0:
+        # Attribute the hit to the obstacle's own tiles even if its surface
+        # pokes past the footprint edge.
+        var rect := _pick_footprints[best_shape]
+        tile = Vector2i(clampi(tile.x, rect.position.x, rect.end.x - 1), clampi(tile.y, rect.position.y, rect.end.y - 1))
+    return Pick.new(tile, best_point, best_shape >= 0)
+
+
+static func _ray_may_hit(box: AABB, origin: Vector3, direction: Vector3) -> bool:
+    return box.has_point(origin) or box.intersects_ray(origin, direction) != null

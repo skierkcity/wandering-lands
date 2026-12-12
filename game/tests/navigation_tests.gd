@@ -17,6 +17,7 @@ func run_unit() -> void:
     _test_unreachable()
     _test_retarget()
     _test_tile_conversion()
+    _test_pick_shapes()
 
 
 ## `scene` is an instantiated graybox_village.tscn already in `tree`.
@@ -39,7 +40,7 @@ func _pass(message: String) -> void:
 func _test_path_around_wall() -> void:
     # 5 x 5 grid, wall at x = 2 for z 0..3, gap at z = 4.
     var grid := TileGrid.new(Rect2i(0, 0, 5, 5))
-    grid.add_obstacle(Rect2i(2, 0, 1, 4), 1.0)
+    grid.add_obstacle(Rect2i(2, 0, 1, 4))
     var route := grid.find_route(Vector2i(0, 0), Vector2i(4, 0))
     if not _check_route(grid, route, Vector2i(0, 0), Vector2i(4, 0), "wall detour"):
         return
@@ -117,8 +118,8 @@ func _test_start_equals_target() -> void:
 func _test_unreachable() -> void:
     # (4, 4) is a corner tile walled off by its three neighbours.
     var grid := TileGrid.new(Rect2i(0, 0, 5, 5))
-    grid.add_obstacle(Rect2i(3, 3, 2, 1), 1.0)
-    grid.add_obstacle(Rect2i(3, 4, 1, 1), 1.0)
+    grid.add_obstacle(Rect2i(3, 3, 2, 1))
+    grid.add_obstacle(Rect2i(3, 4, 1, 1))
     var route := grid.find_route(Vector2i(0, 0), Vector2i(4, 4))
     if route.status != Status.UNREACHABLE or not route.tiles.is_empty():
         _fail("enclosed tile should be UNREACHABLE, got %s" % Status.keys()[route.status])
@@ -182,6 +183,32 @@ func _test_tile_conversion() -> void:
     _pass("tile/world conversion uses 1 m tiles centred on whole metres")
 
 
+func _test_pick_shapes() -> void:
+    # A 1 m cube on tile (2, 2) in a 6 x 6 grid; its footprint pads to the
+    # whole tile, but picking must follow the cube itself.
+    var grid := TileGrid.new(Rect2i(0, 0, 6, 6))
+    var footprint := Rect2i(2, 2, 1, 1)
+    grid.add_obstacle(footprint)
+    var cube := BoxMesh.new()
+    cube.size = Vector3(0.6, 1.0, 0.6)
+    grid.add_pick_shape(footprint, Transform3D(Basis(), Vector3(2.0, 0.5, 2.0)) * cube.get_faces())
+    var origin := Vector3(2.0, 10.0, 8.0)
+    var on_top := grid.pick(origin, (Vector3(2.0, 1.0, 2.0) - origin).normalized())
+    if on_top == null or not on_top.hit_obstacle or on_top.tile != Vector2i(2, 2):
+        _fail("pick shapes: ray at the cube top did not pick the cube")
+        return
+    # Passes beside the cube (inside its padded tile column) to the ground
+    # behind it: the ground tile must be picked.
+    # This ray stays at x = 2.42: outside the cube (x <= 2.3) but inside the
+    # padded tile column (x <= 2.5), which it crosses below cube height.
+    var side_origin := Vector3(2.42, 10.0, 8.0)
+    var beside := grid.pick(side_origin, (Vector3(2.42, 0.0, 1.3) - side_origin).normalized())
+    if beside == null or beside.hit_obstacle or beside.tile != Vector2i(2, 1):
+        _fail("pick shapes: ray past the cube did not reach ground tile (2, 1), got %s" % (beside.tile if beside else "no hit"))
+        return
+    _pass("picking follows the obstacle's shape, not its padded footprint")
+
+
 ## Route starts and ends where expected, every step goes to a neighbouring
 ## walkable tile and diagonal steps never cut a blocked corner.
 func _check_route(grid: TileGrid, route: TileGrid.Route, from: Vector2i, to: Vector2i, label: String) -> bool:
@@ -235,14 +262,9 @@ func _test_footprints_cover_obstacles(scene: Node) -> void:
         var low := TileGrid.world_to_tile(box.position + Vector3(eps, 0.0, eps))
         var high := TileGrid.world_to_tile(box.end - Vector3(eps, 0.0, eps))
         var overlap := Rect2i(low, high - low + Vector2i.ONE)
-        var entry: Array = footprints[obstacle.name]
-        var rect: Rect2i = entry[0]
-        var height: float = entry[1]
+        var rect: Rect2i = footprints[obstacle.name]
         if rect != overlap:
             _fail("footprints: %s footprint %s, mesh covers tiles %s" % [obstacle.name, rect, overlap])
-            return
-        if height < box.end.y - eps:
-            _fail("footprints: %s height %.2f below mesh top %.2f" % [obstacle.name, height, box.end.y])
             return
         for z in range(rect.position.y, rect.end.y):
             for x in range(rect.position.x, rect.end.x):
@@ -268,7 +290,7 @@ func _test_pick_obstacle_tops(scene: Node) -> void:
     # A ray from the camera to a roof ridge reaches the ground behind the
     # house; the pick must still report the house as the tapped obstacle.
     var camera := scene.get_node("CameraRig/Camera3D") as Camera3D
-    var grid := GrayboxVillageLayout.build_grid()
+    var grid: TileGrid = scene.get("grid")
     var origin := camera.global_position
     var targets := {
         "HouseWest": Vector3(-6.0, 4.1, -5.0),
@@ -278,7 +300,7 @@ func _test_pick_obstacle_tops(scene: Node) -> void:
     for obstacle_name: String in targets:
         var direction := ((targets[obstacle_name] as Vector3) - origin).normalized()
         var picked := grid.pick(origin, direction)
-        var rect: Rect2i = GrayboxVillageLayout.FOOTPRINTS[obstacle_name][0]
+        var rect: Rect2i = GrayboxVillageLayout.FOOTPRINTS[obstacle_name]
         if picked == null or not picked.hit_obstacle or not rect.has_point(picked.tile):
             _fail("pick: tap on top of %s did not select its tiles (%s)" % [obstacle_name, picked.tile if picked else "no hit"])
             return
@@ -289,7 +311,33 @@ func _test_pick_obstacle_tops(scene: Node) -> void:
     if up != null:
         _fail("pick: an upward ray should not pick a tile")
         return
-    _pass("taps on roofs, the well and tree crowns pick the obstacle, not the ground behind")
+    # Regression (review of PR #8): ground just past the west house's corner
+    # was swallowed by a padded picking box.
+    var behind := grid.pick(origin, (Vector3(-4.0, 0.0, -10.0) - origin).normalized())
+    if behind == null or behind.hit_obstacle or behind.tile != Vector2i(-4, -10):
+        _fail("pick: visible ground tile (-4, -10) not picked (%s)" % (behind.tile if behind else "no hit"))
+        return
+    # Every walkable tile centre: either the ground there is picked, or the
+    # ray really hits an obstacle on the way and a blocked tile is picked.
+    var hidden := 0
+    for z in range(grid.bounds.position.y, grid.bounds.end.y):
+        for x in range(grid.bounds.position.x, grid.bounds.end.x):
+            var tile := Vector2i(x, z)
+            if not grid.is_walkable(tile):
+                continue
+            var picked := grid.pick(origin, (TileGrid.tile_to_world(tile) - origin).normalized())
+            if picked == null:
+                _fail("pick: no pick for walkable tile %s" % tile)
+                return
+            if picked.hit_obstacle:
+                hidden += 1
+                if not grid.is_blocked(picked.tile):
+                    _fail("pick: obstacle hit on the way to %s picked unblocked tile %s" % [tile, picked.tile])
+                    return
+            elif picked.tile != tile:
+                _fail("pick: ground ray to %s picked %s" % [tile, picked.tile])
+                return
+    _pass("picks follow obstacle shapes: roofs, well and crowns block; visible ground (incl. (-4, -10)) routes; %d tile centres hidden behind obstacles" % hidden)
 
 
 func _test_input(tree: SceneTree, scene: Node) -> void:
@@ -322,6 +370,18 @@ func _test_input(tree: SceneTree, scene: Node) -> void:
         _fail("input: a drag was treated as a tap")
         return
 
+    # Release far from the press with no motion event in between: not a tap.
+    _tap(viewport, target_point, target_point + Vector2(173.0, 0.0), false)
+    if walker.is_moving() or scene.get("last_tap_status") != -1:
+        _fail("input: a press and release 173 px apart was treated as a tap")
+        return
+
+    # Canceled release (the OS took the touch): not a tap.
+    _tap(viewport, target_point, target_point, false, true)
+    if walker.is_moving() or scene.get("last_tap_status") != -1:
+        _fail("input: a canceled release was treated as a tap")
+        return
+
     # Tap on open ground: route to that tile.
     _tap(viewport, target_point, target_point)
     if scene.get("last_tap_status") != Status.OK or walker.destination() != target:
@@ -347,10 +407,10 @@ func _test_input(tree: SceneTree, scene: Node) -> void:
     if player.position.distance_to(TileGrid.tile_to_world(start)) <= 0.0:
         _fail("input: player did not start walking")
         return
-    _pass("input: Back tap stays in the UI, drags are ignored, world taps route, house taps are blocked")
+    _pass("input: Back tap stays in the UI, drags, far releases and canceled releases are ignored, world taps route, house taps are blocked")
 
 
-func _tap(viewport: Viewport, press_at: Vector2, release_at: Vector2) -> void:
+func _tap(viewport: Viewport, press_at: Vector2, release_at: Vector2, send_motion := true, canceled := false) -> void:
     var press := InputEventMouseButton.new()
     press.button_index = MOUSE_BUTTON_LEFT
     press.button_mask = MOUSE_BUTTON_MASK_LEFT
@@ -358,7 +418,7 @@ func _tap(viewport: Viewport, press_at: Vector2, release_at: Vector2) -> void:
     press.position = press_at
     press.global_position = press_at
     viewport.push_input(press, true)
-    if release_at != press_at:
+    if send_motion and release_at != press_at:
         var motion := InputEventMouseMotion.new()
         motion.button_mask = MOUSE_BUTTON_MASK_LEFT
         motion.position = release_at
@@ -368,6 +428,7 @@ func _tap(viewport: Viewport, press_at: Vector2, release_at: Vector2) -> void:
     var release := InputEventMouseButton.new()
     release.button_index = MOUSE_BUTTON_LEFT
     release.pressed = false
+    release.canceled = canceled
     release.position = release_at
     release.global_position = release_at
     viewport.push_input(release, true)

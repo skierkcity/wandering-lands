@@ -6,7 +6,7 @@ const GRAYBOX_SCENE := "res://scenes/graybox_village.tscn"
 const MIN_CAMERA_PITCH := 30.0
 const MAX_CAMERA_PITCH := 75.0
 const MIN_OBSTACLES := 6
-const NavigationTests := preload("res://tests/navigation_tests.gd")
+const NAVIGATION_TESTS := "res://tests/navigation_tests.gd"
 
 var _failed := false
 
@@ -102,7 +102,13 @@ func _check_graybox() -> void:
 
 
 func _check_navigation() -> void:
-    var tests := NavigationTests.new()
+    # Load at run time so a script error fails the smoke run instead of
+    # silently skipping the navigation tests.
+    var script := load(NAVIGATION_TESTS) as GDScript
+    if script == null or not script.can_instantiate():
+        _fail("navigation tests failed to load: " + NAVIGATION_TESTS)
+        return
+    var tests: Object = script.new()
     tests.run_unit()
     if tests.failures.is_empty():
         var scene := _instantiate(GRAYBOX_SCENE)

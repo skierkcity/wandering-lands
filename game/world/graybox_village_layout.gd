@@ -12,29 +12,28 @@ extends RefCounted
 const BOUNDS := Rect2i(-11, -11, 23, 23)
 const PLAYER_START := Vector2i(0, 3)
 
-## name: [Rect2i footprint, height in metres]
+## name: blocked tiles
 const FOOTPRINTS := {
-    "HouseWest": [Rect2i(-8, -7, 5, 5), 4.2],
-    "HouseEast": [Rect2i(4, -7, 5, 5), 4.2],
-    "HouseSouthWest": [Rect2i(-9, 4, 5, 5), 4.2],
+    "HouseWest": Rect2i(-8, -7, 5, 5),
+    "HouseEast": Rect2i(4, -7, 5, 5),
+    "HouseSouthWest": Rect2i(-9, 4, 5, 5),
     # Radius 0.8 at (2, -1) reaches into all nine surrounding tiles.
-    "Well": [Rect2i(1, -2, 3, 3), 1.0],
-    "Fence": [Rect2i(4, 2, 6, 1), 0.8],
-    "CrateA": [Rect2i(-4, -4, 2, 2), 0.9],
-    "CrateB": [Rect2i(-4, -5, 2, 2), 0.9],
+    "Well": Rect2i(1, -2, 3, 3),
+    "Fence": Rect2i(4, 2, 6, 1),
+    "CrateA": Rect2i(-4, -4, 2, 2),
+    "CrateB": Rect2i(-4, -5, 2, 2),
     # Trees block the 3 x 3 tiles under the crown, not just the trunk.
-    "TreeNorthWest": [Rect2i(-11, -11, 3, 3), 3.6],
-    "TreeNorthEast": [Rect2i(9, -11, 3, 3), 3.6],
-    "TreeWest": [Rect2i(-11, 0, 3, 3), 3.6],
-    "TreeEast": [Rect2i(8, 5, 3, 3), 3.6],
-    "TreeSouthEast": [Rect2i(9, 9, 3, 3), 3.6],
-    "TreeSouth": [Rect2i(3, 8, 3, 3), 3.6],
+    "TreeNorthWest": Rect2i(-11, -11, 3, 3),
+    "TreeNorthEast": Rect2i(9, -11, 3, 3),
+    "TreeWest": Rect2i(-11, 0, 3, 3),
+    "TreeEast": Rect2i(8, 5, 3, 3),
+    "TreeSouthEast": Rect2i(9, 9, 3, 3),
+    "TreeSouth": Rect2i(3, 8, 3, 3),
 }
 
 
 static func build_grid() -> TileGrid:
     var grid := TileGrid.new(BOUNDS)
     for obstacle_name: String in FOOTPRINTS:
-        var entry: Array = FOOTPRINTS[obstacle_name]
-        grid.add_obstacle(entry[0] as Rect2i, entry[1] as float)
+        grid.add_obstacle(FOOTPRINTS[obstacle_name] as Rect2i)
     return grid

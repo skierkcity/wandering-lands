@@ -54,6 +54,7 @@ var _blocked_marker_left := 0.0
 func _ready() -> void:
     back_button.pressed.connect(_on_back_pressed)
     grid = GrayboxVillageLayout.build_grid()
+    _add_pick_shapes()
     var start := TileGrid.world_to_tile(player.position)
     if not grid.is_walkable(start):
         push_error("Graybox: player starts on unwalkable tile %s" % start)
@@ -86,7 +87,10 @@ func _unhandled_input(event: InputEvent) -> void:
             _press_position = button.position
         elif _pressing:
             _pressing = false
-            if not _dragged:
+            # A canceled release (e.g. the OS took the touch) or one that ends
+            # away from the press is not a tap, even without motion events.
+            var moved := button.position.distance_to(_press_position) > TAP_SLOP
+            if not _dragged and not moved and not button.canceled:
                 tap_world(button.position)
         return
     var motion := event as InputEventMouseMotion
@@ -111,6 +115,23 @@ func tap_world(screen_position: Vector2) -> void:
         blocked_marker.visible = true
         blocked_marker.look_at(camera.global_position)
         _blocked_marker_left = BLOCKED_MARKER_TIME
+
+
+## Tap picking uses each obstacle's visible triangles so a tap selects what is
+## on screen. Blocked tiles still come only from the layout footprints.
+func _add_pick_shapes() -> void:
+    for obstacle in $Obstacles.get_children():
+        if not GrayboxVillageLayout.FOOTPRINTS.has(obstacle.name):
+            push_error("Graybox: obstacle %s has no footprint" % obstacle.name)
+            continue
+        var faces := PackedVector3Array()
+        var meshes: Array[Node] = obstacle.find_children("*", "MeshInstance3D", true, false)
+        if obstacle is MeshInstance3D:
+            meshes.append(obstacle)
+        for node in meshes:
+            var mesh_instance := node as MeshInstance3D
+            faces.append_array(mesh_instance.global_transform * mesh_instance.mesh.get_faces())
+        grid.add_pick_shape(GrayboxVillageLayout.FOOTPRINTS[obstacle.name] as Rect2i, faces)
 
 
 func _update_walk(delta: float) -> void:

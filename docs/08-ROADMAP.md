@@ -42,7 +42,7 @@ Status: M0 done (M0-02 to M0-04 awaiting owner acceptance); M1-01 ACCEPTED by ow
 Follow-ups (not blocking M0):
 
 - Resolved 2026-12-11 (PR #2): Pages actions bumped to Node 24 majors (`configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`); `main` run 48717583136 deployed with no Node.js 20 annotations.
-- Android export logs `ERROR: No project icon specified`; the APK still builds with Godot's default icon. Add an original project icon (and register it in `13-ASSETS.md`) when art begins.
+- Resolved 2026-12-12: added an original waymarker project and Android launcher icon, registered in `13-ASSETS.md`. PowerShell headless import, smoke and debug APK export exited 0, and the missing project icon error was absent. Phone launcher check pending.
 - Resolved 2026-12-11: headless Godot runs hung on `adb devices`/`adb kill-server` inside the agent sandbox (loopback connections to closed ports are never refused there, so `adb` never starts its server; `adb` works normally in the owner's own terminal). Android preset set to `runnable=false` so Godot no longer polls `adb`; import, smoke and APK export then exit 0 without hanging.
 
 ## M1 evidence

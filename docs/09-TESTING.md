@@ -2,7 +2,7 @@
 
 ## Starter checks
 
-`godot --headless --path game --editor --import --quit` imports resources and parses the project. `godot --headless --path game --script res://tests/smoke.gd` loads/instantiates the launch scene and checks a button response, then loads the M1-01 graybox village and checks its camera (current, elevated, aimed at and framing the player), player on ground, obstacle count and Back target; exits nonzero on failure. The starter smoke test is not a substitute for domain tests. CI runs on PR and main; it only deploys main when PAGES_ENABLED=true. No external secrets needed for Pages. Check logs for engine errors even if exit code zero. The supplied workflow has not been executed in GitHub.
+`godot --headless --path game --editor --import --quit` imports resources and parses the project. `godot --headless --path game --script res://tests/smoke.gd` loads/instantiates the launch scene and checks a button response, checks the launch build label reads `build dev`, then loads the M1-01 graybox village and checks its camera (current, elevated, aimed at and framing the player), player on ground, obstacle count and Back target; exits nonzero on failure. The starter smoke test is not a substitute for domain tests. CI runs on PR and main; it only deploys main when PAGES_ENABLED=true. No external secrets needed for Pages. Check logs for engine errors even if exit code zero. The supplied workflow has not been executed in GitHub.
 
 ## Automated test plan
 
@@ -22,7 +22,7 @@ Use lightweight SceneTree test runner with explicit check/fail/exit; add GUT or 
 | Audio gesture and background | yes | yes | yes | yes |
 | FPS, memory, battery/thermal | sample | sample | sample | primary |
 
-Test both normal and failed saves; clear site storage only after backing up test character. Web builds may be cached; record displayed build ID once implemented. Test browser private mode if relevant. Test at least one real phone before marking mobile ready. Browser storage is origin-specific and may be evicted; native saves are separate. Never promise offline browser reopening without implementing and validating PWA caching; PWA is deferred.
+Test both normal and failed saves; clear site storage only after backing up test character. Web builds may be cached. CI's web export renames the pack to `index-<short sha>.pck` (`tools/version_web_build.sh`) so every deploy has a new pack URL, and the launch scene shows `build <short sha>` bottom right (`build dev` for editor, headless and APK runs); record the displayed build ID in evidence. `index.html` can still be cached for up to 10 minutes (Pages `max-age=600`): a page loaded from that stale HTML asks for the previous pack, which no longer exists, and fails to load; reload after 10 minutes. To check locally: export, run `bash tools/version_web_build.sh build/web <7+ hex chars>`, serve `build/web` with a static server (e.g. `python -m http.server --directory build/web`) and confirm the build label. Test browser private mode if relevant. Test at least one real phone before marking mobile ready. Browser storage is origin-specific and may be evicted; native saves are separate. Never promise offline browser reopening without implementing and validating PWA caching; PWA is deferred.
 
 ## Release process
 

@@ -36,6 +36,10 @@ func _check_bootstrap() -> void:
     var button := scene.get_node_or_null("Center/Stack/TestButton") as Button
     var status := scene.get_node_or_null("Center/Stack/Status") as Label
     var graybox_button := scene.get_node_or_null("Center/Stack/GrayboxButton") as Button
+    var build_label := scene.get_node_or_null("BuildLabel") as Label
+    if build_label == null or build_label.text != "build dev":
+        _fail("launch build label missing or not 'build dev' outside a CI web build")
+        return
     if button == null or status == null or graybox_button == null:
         _fail("launch controls missing")
         return

@@ -14,6 +14,7 @@ config/name="The Wandering Lands"
 config/version="0.0.1"
 run/main_scene="res://scenes/bootstrap.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/icon/waymarker.svg"
 
 [display]
 
